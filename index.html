@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEW YEAR 2027</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #030000;
+  color: #ff3030;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#snow { z-index: 0; }
+#fx { z-index: 1; }
+
+main {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  text-align: center;
+}
+
+.screen { width: 100%; }
+.hidden { display: none !important; }
+
+.small {
+  color: #ff7777;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+h1 {
+  font-size: clamp(30px, 9vw, 48px);
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px red, 0 0 30px #900;
+}
+
+#terminal {
+  text-align: left;
+  max-width: 350px;
+  margin: 30px auto;
+  min-height: 135px;
+  line-height: 2;
+  font-size: 12px;
+  color: #ff5555;
+  text-shadow: 0 0 8px red;
+}
+
+button {
+  background: transparent;
+  color: #ff4444;
+  border: 1px solid #ff3030;
+  padding: 16px 25px;
+  font-family: monospace;
+  letter-spacing: 2px;
+  box-shadow: 0 0 20px #700000;
+  margin-top: 25px;
+}
+
+button:disabled { opacity: .5; }
+
+#year {
+  font-size: clamp(65px, 20vw, 105px);
+  font-weight: bold;
+  text-shadow: 0 0 15px red, 0 0 45px red;
+  animation: glow 1s infinite alternate;
+}
+
+.heart {
+  font-size: 75px;
+  animation: pulse 1s infinite;
+  filter: drop-shadow(0 0 18px red);
+}
+
+.greeting {
+  font-family: Georgia, serif;
+  color: #ffe0e0;
+  font-size: 18px;
+  line-height: 1.8;
+  max-width: 340px;
+  margin: auto;
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.2); }
+}
+
+@keyframes glow {
+  to { text-shadow: 0 0 30px red, 0 0 70px red; }
+}
+
+@keyframes show {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#final {
+  animation: show 2s ease forwards;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+
+<main>
+
+<section id="intro" class="screen">
+  <div class="small">CLASSIFIED TRANSMISSION // 2027</div>
+
+  <h1>NEW YEAR<br>PROTOCOL</h1>
+
+  <div id="terminal">
+    > SYSTEM STARTED<br>
+    > WAITING FOR USER...
+  </div>
+
+  <button id="start">OPEN TRANSMISSION</button>
+</section>
+
+<section id="count" class="screen hidden">
+  <div class="small">SOMETHING SPECIAL IS COMING</div>
+  <div id="number">3</div>
+  <div class="small">PREPARING YOUR MESSAGE...</div>
+</section>
+
+<section id="final" class="screen hidden">
+  <div class="small">TRANSMISSION SUCCESSFUL</div>
+
+  <div class="heart">♥</div>
+
+  <div class="small">HAPPY NEW YEAR</div>
+
+  <div id="year">2027</div>
+
+  <h1 style="font-size:27px">
+    С НОВЫМ ГОДОМ!
+  </h1>
+
+  <div class="greeting">
+    Для тебя, <span id="friend">[ИМЯ]</span> ❤️
+
+    <br><br>
+
+    Вот и наступает 2027 год...
+
+    Пусть он принесёт тебе
+    множество счастливых моментов,
+    исполнение самых заветных желаний
+    и как можно больше поводов улыбаться.
+
+    <br><br>
+
+    Желаю, чтобы рядом всегда были
+    нужные люди, чтобы всё плохое
+    осталось в прошлом, а впереди
+    ждало только хорошее.
+
+    <br><br>
+
+    Спасибо, что ты есть.
+    Пусть этот год будет особенным
+    именно для тебя.
+
+    <br><br>
+    С любовью и самыми тёплыми
+    пожеланиями. ❤️
+  </div>
+
+  <div class="small" style="margin-top:25px">
+    END OF TRANSMISSION // 2027
+  </div>
+
+  <button id="again">WATCH AGAIN</button>
+</section>
+
+</main>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const $ = id => document.getElementById(id);
+
+// SNOW
+const snow = document.getElementById("snow");
+const sc = snow.getContext("2d");
+
+let flakes = [];
+
+function resize() {
+  [snow, document.getElementById("fx")].forEach(c => {
+    c.width = innerWidth * devicePixelRatio;
+    c.height = innerHeight * devicePixelRatio;
+    c.getContext("2d").setTransform(
+      devicePixelRatio, 0, 0, devicePixelRatio, 0, 0
+    );
+  });
+
+  flakes = Array.from({length:90}, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    speed: 0.5 + Math.random() * 2,
+    size: 1 + Math.random() * 2
+  }));
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+function snowAnimation() {
+  sc.clearRect(0, 0, innerWidth, innerHeight);
+  sc.fillStyle = "#ffcccc";
+
+  flakes.forEach(f => {
+    sc.globalAlpha = .6;
+    sc.beginPath();
+    sc.arc(f.x, f.y, f.size, 0, Math.PI*2);
+    sc.fill();
+
+    f.y += f.speed;
+    f.x += Math.sin(f.y/25)*.3;
+
+    if(f.y > innerHeight) {
+      f.y = -5;
+      f.x = Math.random()*innerWidth;
+    }
+  });
+
+  sc.globalAlpha = 1;
+  requestAnimationFrame(snowAnimation);
+}
+snowAnimation();
+
+// FIREWORKS
+const fx = document.getElementById("fx");
+const ctx = fx.getContext("2d");
+let particles = [];
+
+function explode(x,y) {
+  for(let i=0;i<65;i++) {
+    const a = Math.random()*Math.PI*2;
+    const speed = 1+Math.random()*5;
+
+    particles.push({
+      x,y,
+      vx:Math.cos(a)*speed,
+      vy:Math.sin(a)*speed,
+      life:1,
+      size:1+Math.random()*3
+    });
+  }
+}
+
+function fireworks() {
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+
+  particles.forEach(p => {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = "#ff3333";
+    ctx.shadowColor = "red";
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += .025;
+    p.life -= .012;
+  });
+
+  particles = particles.filter(p => p.life > 0);
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(fireworks);
+}
+fireworks();
+
+// START
+let busy = false;
+
+$("start").onclick = async () => {
+  if(busy) return;
+  busy = true;
+
+  $("start").disabled = true;
+  $("terminal").innerHTML = "";
+
+  const lines = [
+    "> INITIALIZING NEW YEAR 2027...",
+    "> CONNECTING TO THE FUTURE...",
+    "> LOADING HAPPY MEMORIES...",
+    "> COMPILING WISHES...",
+    "> PREPARING A SPECIAL MESSAGE...",
+    "> ACCESS GRANTED.",
+    "> HAPPY NEW YEAR!"
+  ];
+
+  for(const line of lines) {
+    $("terminal").innerHTML += line + "<br>";
+    await new Promise(r=>setTimeout(r,650));
+  }
+
+  $("intro").classList.add("hidden");
+  $("count").classList.remove("hidden");
+
+  for(let i=3;i>=1;i--) {
+    $("number").textContent=i;
+    await new Promise(r=>setTimeout(r,1000));
+  }
+
+  $("number").textContent="2027";
+
+  for(let i=0;i<12;i++) {
+    setTimeout(()=>{
+      explode(
+        Math.random()*innerWidth,
+        Math.random()*innerHeight*.65
+      );
+    },i*300);
+  }
+
+  await new Promise(r=>setTimeout(r,1500));
+
+  $("count").classList.add("hidden");
+  $("final").classList.remove("hidden");
+};
+
+// RESTART
+$("again").onclick = () => {
+  $("final").classList.add("hidden");
+  $("intro").classList.remove("hidden");
+  $("start").disabled = false;
+  $("terminal").innerHTML = "> SYSTEM READY<br>";
+  busy = false;
+};
+</script>
+
+</body>
+</html>
